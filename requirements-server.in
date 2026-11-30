@@ -1,0 +1,11 @@
+﻿# Use the existing working server environment to install compatible GPU packages.
+# Capture the exact working versions with python -m pip freeze.
+numpy
+pandas
+scipy
+scikit-learn
+torch
+mamba-ssm
+causal-conv1d
+xgboost
+
