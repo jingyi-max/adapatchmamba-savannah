@@ -2,6 +2,7 @@
 """Regenerate the full manuscript's figures and result tables using frozen evidence."""
 import argparse
 import json
+import shutil
 from pathlib import Path
 
 import matplotlib
@@ -55,40 +56,10 @@ def save(fig, out, name):
 
 
 def architecture(out):
-    fig, ax = plt.subplots(figsize=(9.6, 4.05))
-    ax.set(xlim=(0, 12), ylim=(0, 9))
-    ax.axis("off")
-    boxes = {
-        "env": (1.8, 8.05, "Daily environmental\ninputs + mask", "#e1edf4"),
-        "norm": (1.8, 6.62, "Masked instance\nnormalization", "#e1edf4"),
-        "patch": (1.8, 5.18, "Conv1D patches\nlength 8, stride 4", "#e1edf4"),
-        "unit": (6, 8.05, "Spatial unit ID", "#f3eadd"),
-        "gate": (6, 6.62, "Softmax gate\nsignature initialization", "#f3eadd"),
-        "expert": (6, 5.18, "Three Mamba experts\nweighted token sum", "#dceee8"),
-        "static": (10.2, 8.05, "Antecedent and geometry\nfeatures (19)", "#f3eadd"),
-        "pool": (6, 3.77, "Masked pooling\n+ static FiLM", "#dceee8"),
-        "fuse": (6, 2.34, "Fusion with static\nand unit embeddings", "#dceee8"),
-        "a": (2.62, 2.34, "Regression head", "#f4e1de"),
-        "b": (9.38, 2.34, "Zero-occurrence head", "#f4e1de"),
-        "out": (6, 0.55, "Hybrid prediction in log space, then inverse transform\nIntersurvey mean shoaling rate (" + RATE + ")", "#f4e1de"),
-    }
-    for x,y,label,color in boxes.values():
-        ax.text(x,y,label,ha="center",va="center",fontsize=10,
-                bbox=dict(boxstyle="round,pad=0.52",facecolor=color,edgecolor="#49616b",linewidth=.8))
-    def arrow(x,y,xx,yy):
-        ax.annotate("",(xx,yy),(x,y),arrowprops={"arrowstyle":"->","color":"#485d67","lw":1.05})
-    for a,b in [("env","norm"),("norm","patch"),("unit","gate"),("gate","expert"),
-                ("expert","pool"),("pool","fuse")]:
-        x,y,*_=boxes[a];xx,yy,*_=boxes[b]
-        arrow(x,y-.48,xx,yy+.48)
-    arrow(2.96,5.18,4.65,5.18)
-    arrow(4.65,2.34,3.65,2.34)
-    arrow(7.35,2.34,8.14,2.34)
-    arrow(9.92,7.60,7.03,4.14)
-    arrow(10.85,7.58,6.98,2.83)
-    arrow(2.95,2.04,4.91,.97)
-    arrow(9.05,2.04,7.09,.97)
-    save(fig,out,"fig_oe_architecture")
+    source = ROOT / "figure_assets" / "fig_oe_architecture.pdf"
+    target = out / source.name
+    if source.resolve() != target.resolve():
+        shutil.copyfile(source, target)
 
 
 def study_area(out, coordinates):
